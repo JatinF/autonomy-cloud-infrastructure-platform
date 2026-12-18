@@ -1,0 +1,13 @@
+{
+  "events_generated": 1078,
+  "buffered_during_outage": 539,
+  "flushed_and_acked_durable": 1078,
+  "pending_after_recovery": 0,
+  "unique_processed": 1000,
+  "duplicates_deduplicated": 78,
+  "alerts_emitted": 71,
+  "data_lake_file": "data\\lake\\curated\\fleet-performance\\deployment=airport-simulation-01\\date=2026-12-17\\part-00000.jsonl",
+  "replay_status": "PASS",
+  "throughput_events_per_sec": 116.2,
+  "elapsed_seconds": 9.278
+}

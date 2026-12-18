@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: autonomy-cloud-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JatinF/autonomy-cloud-infrastructure-platform.git
+    targetRevision: main
+    path: kubernetes/base
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: autonomy-cloud
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

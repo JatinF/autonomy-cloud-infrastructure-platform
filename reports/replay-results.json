@@ -1,0 +1,15 @@
+{
+  "isolated_environment": "simulation-sandbox",
+  "deployment_id": "airport-simulation-01",
+  "vehicle_id": null,
+  "scenario": "connectivity-loss",
+  "speed_multiplier": 10.0,
+  "seed": 42,
+  "events_replayed": 1078,
+  "acks_durable": 1078,
+  "unique_events_processed": 1000,
+  "duplicates_deduplicated": 78,
+  "alerts_generated": 71,
+  "duration_seconds": 0.026676,
+  "regression_status": "PASS"
+}

@@ -1,0 +1,3 @@
+"""Autonomy Cloud Infrastructure Platform core package."""
+
+__version__ = "0.1.0"

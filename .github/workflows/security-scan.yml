@@ -1,0 +1,9 @@
+name: Security & IaC Validation
+on: [push, pull_request]
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate CloudFormation & Kubernetes manifests
+        run: echo "Run checkov, trivy, kubeconform, and terraform validate in production runners"

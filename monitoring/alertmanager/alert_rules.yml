@@ -1,0 +1,23 @@
+groups:
+  - name: autonomy_cloud_slo_alerts
+    rules:
+      - alert: HighKafkaConsumerLag
+        expr: kafka_consumer_lag > 10000
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag exceeds 10,000 messages"
+      - alert: EdgeBufferPressureHigh
+        expr: edge_buffer_utilization_bytes > 83886080
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Edge collector SQLite buffer > 80% capacity"
+      - alert: DataLakeWriteFailures
+        expr: increase(data_lake_write_failures_total[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "S3 data lake write failures detected"

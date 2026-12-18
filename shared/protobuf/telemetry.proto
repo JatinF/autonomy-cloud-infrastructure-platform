@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package autonomy.telemetry.v1;
+
+message Position {
+  double x = 1;
+  double y = 2;
+}
+
+message TelemetryEvent {
+  string event_id = 1;
+  string vehicle_id = 2;
+  string deployment_id = 3;
+  string timestamp = 4;
+  int64 sequence_number = 5;
+  Position position = 6;
+  double speed_mps = 7;
+  double battery_percent = 8;
+  string operational_state = 9;
+  string sensor_health = 10;
+  string network_status = 11;
+  string schema_version = 12;
+}
+
+message Acknowledgment {
+  string event_id = 1;
+  bool accepted = 2;
+  bool durable = 3;
+  string status = 4;
+  string error_message = 5;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  string status = 1;
+  string version = 2;
+  int64 events_ingested = 3;
+}
+
+service TelemetryGateway {
+  rpc PublishTelemetry(TelemetryEvent) returns (Acknowledgment);
+  rpc StreamTelemetry(stream TelemetryEvent) returns (stream Acknowledgment);
+  rpc GetGatewayHealth(HealthRequest) returns (HealthResponse);
+}

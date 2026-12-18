@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomy-cloud-infrastructure-platform"
+version = "0.1.0"
+description = "Production-oriented edge-to-cloud infrastructure for autonomous fleets, featuring resilient telemetry ingestion, Kafka streaming, gRPC services, Kubernetes, AWS data infrastructure, simulation replay, automated provisioning and real-time observability."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.5",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "pyyaml>=6.0",
+  "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+grpc = [
+  "grpcio>=1.62",
+  "grpcio-tools>=1.62",
+  "protobuf>=4.25",
+]
+streaming = [
+  "confluent-kafka>=2.3",
+  "redis>=5.0",
+  "psycopg[binary]>=3.1",
+]
+observability = [
+  "prometheus-client>=0.20",
+  "opentelemetry-api>=1.23",
+  "opentelemetry-sdk>=1.23",
+]
+dev = [
+  "pytest>=8.0",
+  "httpx>=0.26",
+  "ruff>=0.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
