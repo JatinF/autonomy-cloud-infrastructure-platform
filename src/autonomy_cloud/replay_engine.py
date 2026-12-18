@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -9,6 +10,7 @@ from typing import Any
 
 from autonomy_cloud.broker import PartitionedEventBroker
 from autonomy_cloud.gateway import TelemetryGatewayService
+from autonomy_cloud.mcap_store import read_mcap_telemetry_events
 from autonomy_cloud.stream_processor import StreamProcessor
 from shared.observability.metrics import GLOBAL_METRICS
 from shared.schemas.telemetry import ReplaySpec, TelemetryEvent
@@ -44,6 +46,9 @@ class SimulationReplayEngine:
         GLOBAL_METRICS.inc("replay_events_processed_total", float(len(filtered)))
         GLOBAL_METRICS.observe("replay_duration_seconds", duration)
 
+        canonical_state = json.dumps(sandbox_proc.latest_vehicle_state, sort_keys=True).encode("utf-8")
+        state_digest = hashlib.sha256(canonical_state).hexdigest()
+
         report = {
             "isolated_environment": spec.isolated_environment,
             "deployment_id": spec.deployment_id,
@@ -56,6 +61,7 @@ class SimulationReplayEngine:
             "unique_events_processed": stats["processed"],
             "duplicates_deduplicated": stats["duplicates"],
             "alerts_generated": stats["alerts"],
+            "deterministic_state_sha256": state_digest,
             "duration_seconds": round(duration, 6),
             "regression_status": "PASS" if stats["processed"] > 0 else "EMPTY",
         }
@@ -64,3 +70,13 @@ class SimulationReplayEngine:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(report, indent=2), encoding="utf-8")
         return report
+
+    def run_replay_from_mcap(
+        self,
+        mcap_path: str | Path,
+        spec: ReplaySpec,
+        output_path: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Deterministically replay telemetry directly from an MCAP recording."""
+        events = read_mcap_telemetry_events(mcap_path)
+        return self.run_replay(events, spec, output_path=output_path)
