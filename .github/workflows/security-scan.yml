@@ -1,9 +1,49 @@
 name: Security & IaC Validation
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  security:
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate CloudFormation & Kubernetes manifests
-        run: echo "Run checkov, trivy, kubeconform, and terraform validate in production runners"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . bandit pip-audit cfn-lint
+      - name: Static analysis
+        run: bandit -r src shared services scripts -ll
+      - name: Known vulnerabilities in dependencies
+        run: pip-audit --skip-editable
+      - name: Lint CloudFormation
+        run: cfn-lint infrastructure/cloudformation/*.yaml
+  terraform:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir:
+          - infrastructure/terraform/environments/dev
+          - infrastructure/terraform/modules/s3-data-lake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=${{ matrix.dir }} init -backend=false -input=false
+      - run: terraform -chdir=${{ matrix.dir }} validate
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate manifests against the Kubernetes schemas
+        run: |
+          curl -sSfL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary kubernetes/
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f services/fleet-api/Dockerfile -t fleet-api:ci .
+      - name: Start the container and check it answers
+        run: |
+          docker run -d --name api -p 8000:8000 fleet-api:ci
+          for i in $(seq 1 20); do curl -sf localhost:8000/docs >/dev/null && exit 0; sleep 1; done
+          docker logs api; exit 1

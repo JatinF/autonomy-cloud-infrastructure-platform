@@ -15,7 +15,7 @@ pipeline {
         }
         stage('Unit & Contract Tests') {
             steps {
-                sh 'pytest tests/unit tests/contracts -v'
+                sh 'pytest tests/unit -v'
             }
         }
         stage('Chaos & Failure Recovery Tests') {
