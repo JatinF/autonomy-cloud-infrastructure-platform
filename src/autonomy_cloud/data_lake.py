@@ -26,7 +26,7 @@ class DataLakeWriter:
     ) -> Path:
         if simulate_failure:
             GLOBAL_METRICS.inc("data_lake_write_failures_total", 1.0)
-            raise IOError("Simulated S3 transient write failure")
+            raise OSError("Simulated S3 transient write failure")
 
         part_dir = self.root_dir / layer / dataset / f"deployment={deployment_id}" / f"date={date_str}"
         part_dir.mkdir(parents=True, exist_ok=True)

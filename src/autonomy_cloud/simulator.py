@@ -6,9 +6,16 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-from shared.schemas.telemetry import Position, TelemetryEvent
+from shared.schemas.telemetry import (
+    NetworkStatus,
+    OperationalState,
+    Position,
+    SensorHealth,
+    TelemetryEvent,
+    VehicleType,
+)
 
-VEHICLE_TYPES = [
+VEHICLE_TYPES: list[VehicleType] = [
     "BAGGAGE_TRACTOR",
     "CARGO_TOW",
     "GROUND_CART",
@@ -52,9 +59,9 @@ class FleetSimulator:
                 x += speed * float(self.rng.uniform(-1.0, 1.0))
                 y += speed * float(self.rng.uniform(-1.0, 1.0))
                 battery = max(5.0, battery - float(self.rng.uniform(0.1, 0.4)))
-                net_status = "DISCONNECTED" if self.rng.random() < outage_rate else "CONNECTED"
-                sensor_health = "DEGRADED" if self.rng.random() < 0.02 else "NORMAL"
-                op_state = "CHARGING" if battery < 20.0 else "ACTIVE"
+                net_status: NetworkStatus = "DISCONNECTED" if self.rng.random() < outage_rate else "CONNECTED"
+                sensor_health: SensorHealth = "DEGRADED" if self.rng.random() < 0.02 else "NORMAL"
+                op_state: OperationalState = "CHARGING" if battery < 20.0 else "ACTIVE"
 
                 ts = base_time + timedelta(seconds=seq * 2 + v_idx)
                 evt = TelemetryEvent(

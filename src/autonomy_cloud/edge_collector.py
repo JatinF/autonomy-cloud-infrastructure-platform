@@ -6,12 +6,11 @@ transmission and removed only after receiving a durable gateway acknowledgment.
 
 from __future__ import annotations
 
-import json
 import random
 import sqlite3
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from shared.observability.metrics import GLOBAL_METRICS
 from shared.schemas.telemetry import Acknowledgment, TelemetryEvent

@@ -42,7 +42,6 @@ def test_mcap_recording_and_deterministic_replay_digest(tmp_path):
 
 def test_gateway_pod_failover_and_kafka_consumer_restart(tmp_path):
     broker = PartitionedEventBroker(num_partitions=4)
-    gw_replica_1 = TelemetryGatewayService(broker)
     gw_replica_2 = TelemetryGatewayService(broker)
 
     sim = FleetSimulator(fleet_size=2, seed=13)
@@ -90,7 +89,7 @@ def test_s3_transient_failure_retry_succeeds(tmp_path):
             )
             succeeded = True
             break
-        except IOError:
+        except OSError:
             continue
     assert succeeded is True
     assert len(lake.read_layer("curated", "fleet")) == 1

@@ -9,7 +9,7 @@ Maps autonomous fleet telemetry to standard ROS 2 topic namespaces and QoS profi
 from __future__ import annotations
 
 import importlib.util
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from shared.schemas.telemetry import TelemetryEvent
